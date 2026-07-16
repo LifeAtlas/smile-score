@@ -48,7 +48,7 @@ svg text{fill:var(--fg);font-size:11px}
 <div class="wrap">
 <header>
 <h1>SMILE Score</h1>
-<p class="sub">Digital Twin Readiness Evaluator — score your plan against the <strong>S.M.I.L.E.</strong> methodology (Sustainable Methodology for Impact Lifecycle Enablement). 18 questions, ~4 minutes. Everything stays in your browser — nothing is uploaded.</p>
+<p class="sub">Digital Twin Readiness Evaluator — score your plan against the <strong>S.M.I.L.E.</strong> methodology (Sustainable Methodology for Impact Lifecycle Enablement). 24 questions across the 6 SMILE stages + the CFO and interoperability lenses, ~5 minutes. Everything stays in your browser — nothing is uploaded.</p>
 <p class="sub"><em>Core principle: impact first, data last. Outcome → Action → Insight → Information → Data.</em></p>
 </header>
 
@@ -86,16 +86,16 @@ const STAGES = [
  "Is that model shared — accessible to partners/customers, not trapped in one department's tooling?",
  "Do you know what already exists (scans, drawings, models) before planning new capture?"],
  move:"Assemble a browser-accessible canvas from what you already have. Weeks, not months — capture gaps cheaply."},
-{name:"2 · Concurrent Engineering", tag:"As-is → to-be, validate virtually before committing", qs:[
+{name:"2 · Concurrent Engineering", tag:"As-is → to-be, validate virtually first — experts and AI agents concurrently", qs:[
  "Is there a named pilot project that will be designed/tested virtually before physical commitment?",
- "Are stakeholders (customers, partners, operators) invited into the model to innovate together?",
- "Does your plan deliver something usable within the first quarter — or only at the end?"],
+ "Are stakeholders — customers, partners, operators, AI agents — invited into the model to innovate together?",
+ "Does your plan ship continuously (something usable every few weeks) — or only at the end?"],
  move:"Pick one real experiment and run it virtual-first. The pilot defines which data actually matters."},
-{name:"3 · Collective Intelligence", tag:"Sensors, KPIs, shared ontologies", qs:[
+{name:"3 · Collective Intelligence", tag:"Sensors, KPIs, shared ontologies — humans AND AI agents in the loop", qs:[
  "Have you defined 3–5 outcome KPIs the twin must move (not data KPIs — impact KPIs)?",
- "Is there a shared vocabulary/ontology so generic data and project data integrate instead of fragmenting?",
+ "Is there a shared vocabulary/ontology so generic data, project data — and AI agents — integrate instead of fragmenting?",
  "Is live sensor/operational data connected to the model (or concretely scheduled)?"],
- move:"Define the generic data layer + a per-project extension pattern. KPIs before sensors."},
+ move:"Define the generic data layer + a per-project extension pattern. KPIs before sensors. The ontology serves people, systems, and AI agents alike."},
 {name:"4 · Contextual Intelligence", tag:"Command & control, real-time decisions", qs:[
  "Can the twin inform real-time operational decisions (alerts, root cause, uptime)?",
  "Is remote interaction with real equipment planned with explicit safety guardrails?",
@@ -110,7 +110,17 @@ const STAGES = [
  "Does the twin serve an ecosystem (academia, partners, industry) beyond your own operations?",
  "Will you have usage evidence — logged real-world value — by your next funding/evaluation milestone?",
  "Is the twin treated as a living system with an owner, or a project that ends at handover?"],
- move:"Hand over a running system with usage history, not a build plan. Evidence is the dossier."}];
+ move:"Hand over a running system with usage history, not a build plan. Evidence is the dossier."},
+{name:"7 · Business Case — the CFO lens", tag:"Save money · make more money · find new revenue", qs:[
+ "Is the business case co-owned by your CFO / financial responsible (not just the innovation team)?",
+ "Is every phase's definition of done expressed in money — saved, earned, or new revenue found?",
+ "Have you identified the outcome owners — the people who decide, irrespective of process — and where they sit in the reality the twin represents?"],
+ move:"Anchor the business case with the financial owner before building anything. Outcomes without an owner don't survive budget season."},
+{name:"8 · Interoperability & Drivers", tag:"Technical · semantic · organizational · legal+security — scored as drivers, risks, benefits", qs:[
+ "Are your known drivers (legal deadlines, security mandates, regulatory clocks) written down as dated, committed outcomes?",
+ "Can data, models, and AI agents from different vendors plug into your twin without bespoke glue (technical + semantic interoperability)?",
+ "Are legal + security requirements — including explainable AI — designed in from the start rather than retrofitted?"],
+ move:"Deadlines belong to drivers, not phases. Classify each interoperability mechanism as driver, risk, or benefit — the ones you ignore become the risks."}];
 
 const form = document.getElementById("quiz");
 STAGES.forEach((s,si)=>{
