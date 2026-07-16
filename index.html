@@ -48,7 +48,7 @@ svg text{fill:var(--fg);font-size:11px}
 <div class="wrap">
 <header>
 <h1>SMILE Score</h1>
-<p class="sub">Digital Twin Readiness Evaluator — score your plan against the <strong>S.M.I.L.E.</strong> methodology (Sustainable Methodology for Interoperable Lifecycle Enablement). 24 questions across the 6 SMILE stages + the CFO and interoperability lenses, ~5 minutes. Everything stays in your browser — nothing is uploaded.</p>
+<p class="sub">Digital Twin Readiness Evaluator — score your plan against the <strong>S.M.I.L.E.</strong> methodology (Sustainable Methodology for Interoperable Lifecycle Enablement). 22 questions across the 6 SMILE stages + the CFO and interoperability lenses, ~4 minutes. "I don't know yet" is a valid answer. Everything stays in your browser — nothing is uploaded.</p>
 <p class="sub"><em>Core principle: impact first, data last. Outcome → Action → Insight → Information → Data.</em></p>
 </header>
 
@@ -79,7 +79,7 @@ svg text{fill:var(--fg);font-size:11px}
 
 <script>
 "use strict";
-const OPTS = [["Not started",0],["Ad hoc / informal",1],["Partial / in progress",2],["Operational / proven",3]];
+const OPTS = [["I don't know yet",-1],["Not started",0],["Ad hoc / informal",1],["Partial / in progress",2],["Operational / proven",3]];
 const STAGES = [
 {name:"1 · Reality Emulation", tag:"A shared reality canvas — where, when, who", qs:[
  "Do you have a visual, navigable model of your asset/facility (scans, BIM, GIS, even a good sketch) that stakeholders can actually open?",
@@ -112,15 +112,13 @@ const STAGES = [
  "Is the twin treated as a living system with an owner, or a project that ends at handover?"],
  move:"Hand over a running system with usage history, not a build plan. Evidence is the dossier."},
 {name:"7 · Business Case — the CFO lens", tag:"Save money · make more money · find new revenue", qs:[
- "Is the business case co-owned by your CFO / financial responsible (not just the innovation team)?",
- "Is every phase's definition of done expressed in money — saved, earned, or new revenue found?",
+ "Is the business case co-owned by your CFO / financial responsible, with every phase's definition of done expressed in money — saved, earned, or new revenue?",
  "Have you identified the outcome owners — the people who decide, irrespective of process — and where they sit in the reality the twin represents?"],
  move:"Anchor the business case with the financial owner before building anything. Outcomes without an owner don't survive budget season."},
-{name:"8 · Interoperability & Drivers", tag:"Technical · semantic · organizational · legal+security — scored as drivers, risks, benefits", qs:[
- "Are your known drivers (legal deadlines, security mandates, regulatory clocks) written down as dated, committed outcomes?",
- "Can data, models, and AI agents from different vendors plug into your twin without bespoke glue (technical + semantic interoperability)?",
- "Are legal + security requirements — including explainable AI — designed in from the start rather than retrofitted?"],
- move:"Deadlines belong to drivers, not phases. Classify each interoperability mechanism as driver, risk, or benefit — the ones you ignore become the risks."}];
+{name:"8 · Interoperability & Drivers", tag:"Deadlines belong to drivers, not phases", qs:[
+ "Are your known drivers (legal deadlines, security mandates, regulatory clocks) written down as dated, committed outcomes anchored to the business case?",
+ "Are interoperability, security, and explainable AI designed in from the start — so other vendors' data, models, and AI agents plug in without bespoke glue?"],
+ move:"Classify each interoperability mechanism as driver, risk, or benefit — the ones you ignore become the risks."}];
 
 const form = document.getElementById("quiz");
 STAGES.forEach((s,si)=>{
@@ -136,12 +134,15 @@ STAGES.forEach((s,si)=>{
 
 function band(x){return x>=7?["g","Strong"]:x>=4?["w","Forming"]:["b","At risk"];}
 document.getElementById("scoreBtn").addEventListener("click",()=>{
-  const rows=[];let sum=0;
+  const rows=[];let sum=0,unknowns=0;
   STAGES.forEach((s,si)=>{
-    let pts=0;
-    s.qs.forEach((_,qi)=>{pts+=+(form.querySelector(`input[name=q${si}-${qi}]:checked`)||{value:0}).value;});
-    const score=Math.round(pts/ (s.qs.length*3) *100)/10; // 0–10
-    sum+=score;rows.push({s,score});
+    let pts=0,dk=0;
+    s.qs.forEach((_,qi)=>{
+      const v=+(form.querySelector(`input[name=q${si}-${qi}]:checked`)||{value:0}).value;
+      if(v<0){dk++;unknowns++;}else{pts+=v;}
+    });
+    const score=Math.round(pts/ (s.qs.length*3) *100)/10; // 0–10, unknowns count as 0
+    sum+=score;rows.push({s,score,dk});
   });
   const total=Math.round(sum/STAGES.length*10)/10;
   const [cls]=band(total);
@@ -150,13 +151,14 @@ document.getElementById("scoreBtn").addEventListener("click",()=>{
   v.textContent= total>=7?"Strong SMILE alignment — your plan is outcome-led and iterative. Pressure-test the weakest stage below.":
     total>=4?"Forming — the instincts are there, but parts of the plan are data-first or monolithic. Fix the lowest-scoring stage first.":
     "At risk — this reads as a build plan, not an impact plan. Start with outcomes and a reality canvas before writing requirements.";
+  if(unknowns>0) v.textContent += ` You answered "I don't know yet" ${unknowns} time${unknowns>1?"s":""} — those aren't failures, they're your first workshop questions.`;
   const tb=document.querySelector("#stageTable tbody");tb.innerHTML="";
-  rows.forEach(({s,score})=>{
+  rows.forEach(({s,score,dk})=>{
     const [c]=band(score);
     const col=c==="g"?"var(--acc)":c==="w"?"var(--warn)":"var(--bad)";
     tb.insertAdjacentHTML("beforeend",
      `<tr><td><b>${s.name}</b><br><span class="sub">${s.tag}</span></td>
-      <td class="${c}" style="font-weight:700;white-space:nowrap">${score.toFixed(1)}/10</td>
+      <td class="${c}" style="font-weight:700;white-space:nowrap">${score.toFixed(1)}/10${dk?` <span class="sub" style="font-weight:400">(${dk}?)</span>`:""}</td>
       <td><div class="bar"><i style="width:${score*10}%;background:${col}"></i></div></td>
       <td>${s.move}</td></tr>`);
   });
